@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const canonicalOrigin = "https://master-ceo-dashboard.vercel.app";
+const canonicalOrigin = "https://master-ceo-dashboard-staging.onrender.com";
 const configuredOrigin = Deno.env.get("CEO_DASHBOARD_ORIGIN") ?? canonicalOrigin;
 const allowedOrigins = new Set([canonicalOrigin, configuredOrigin]);
 
