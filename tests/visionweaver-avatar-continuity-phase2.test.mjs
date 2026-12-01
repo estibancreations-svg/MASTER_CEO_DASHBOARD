@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const studio = readFileSync('supabase/functions/visionweaver-studio/index.ts','utf8');
 const continuity = readFileSync('api/visionweaver-continuity.js','utf8');
-const workspace = readFileSync('src/components/VisionWeaverWorkspace.tsx','utf8');
+const workspace = ['VisionWeaverWorkspace','VisionWeaverAvatarBoards'].map(file=>readFileSync(`src/components/${file}.tsx`,'utf8')).join('\n');
 const avatarMigration = readFileSync('supabase/migrations/20261008170000_visionweaver_avatar_state_runtime_phase2.sql','utf8');
 const gateMigration = readFileSync('supabase/migrations/20261008171500_visionweaver_continuity_dissection_gate.sql','utf8');
 
@@ -42,7 +42,7 @@ test('terminal frame extraction advances dissection but does not approve it',()=
 });
 
 test('workspace exposes continuity status and refuses premature continuation',()=>{
-  assert.match(workspace,/Continuity & Automation/);
+  assert.match(workspace,/Continuity &amp; Automation/);
   assert.match(workspace,/SHOT 02 BLOCKED/);
   assert.match(workspace,/SHOT 02 READY/);
   assert.match(workspace,/dissection_state !== 'PASSED'/);
