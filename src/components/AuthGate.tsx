@@ -8,10 +8,11 @@ type Membership = { organization_id: string; role: ExecutiveIdentity['role']; st
 type Organization = { id: string; display_name: string; slug: string };
 type SocialProvider = { provider: Provider; label: string; mark: string; scopes?: string };
 type AuthSettings = { external?: Record<string, boolean> };
+type ProviderCheck = 'checking' | 'available' | 'unavailable';
 
 const BUILDER_MODE = import.meta.env.DEV && (import.meta.env.VITE_BUILDER_MODE ?? 'false').trim().toLowerCase() === 'true';
-const AUTH_RESET_VERSION = '2026-08-24-production-login-reset-v1';
-const AUTH_RESET_KEY = 'ec-auth-reset-version';
+const RETURN_PATH_KEY = 'ec-sign-in-return-path';
+const PRIMARY_SOCIAL = new Set<Provider>(['google', 'apple', 'github']);
 const OTP_COOLDOWN_SECONDS = 60;
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -24,6 +25,28 @@ const SOCIAL_PROVIDERS: SocialProvider[] = [
   { provider: 'linkedin_oidc', label: 'LinkedIn', mark: 'in' }
 ];
 
+function allowedReturnPath(path: string | null): path is string {
+  return Boolean(path && /^\/(?:modules|c-suite|systems)\/[a-z0-9-]+(?:\/[a-z0-9-]+)?\/?$/i.test(path));
+}
+
+function rememberReturnPath() {
+  try {
+    const path = window.location.pathname;
+    if (allowedReturnPath(path)) sessionStorage.setItem(RETURN_PATH_KEY, path);
+    else sessionStorage.removeItem(RETURN_PATH_KEY);
+  } catch { /* The provider callback can still load the dashboard. */ }
+}
+
+function restoreReturnPath() {
+  try {
+    const path = sessionStorage.getItem(RETURN_PATH_KEY);
+    sessionStorage.removeItem(RETURN_PATH_KEY);
+    if (allowedReturnPath(path) && ['/dashboard', '/'].includes(window.location.pathname)) {
+      window.history.replaceState(window.history.state, '', path);
+    }
+  } catch { /* Keep the current authorized route if storage is unavailable. */ }
+}
+
 export default function AuthGate({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [identity, setIdentity] = useState<ExecutiveIdentity | null>(null);
@@ -34,7 +57,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [enabledProviders, setEnabledProviders] = useState<Set<string>>(new Set());
-  const [providerCheckComplete, setProviderCheckComplete] = useState(false);
+  const [providerCheck, setProviderCheck] = useState<ProviderCheck>('checking');
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -43,7 +66,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }, [cooldown]);
 
   useEffect(() => {
-    if (!SUPABASE_URL || !SUPABASE_KEY) { setProviderCheckComplete(true); return; }
+    if (!SUPABASE_URL || !SUPABASE_KEY) { setProviderCheck('unavailable'); return; }
     let cancelled = false;
     const loadProviders = async () => {
       try {
@@ -51,11 +74,9 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         if (!response.ok) throw new Error(`Auth provider check failed (${response.status})`);
         const settings = await response.json() as AuthSettings;
         const enabled = new Set(Object.entries(settings.external || {}).filter(([, value]) => value === true).map(([key]) => key));
-        if (!cancelled) setEnabledProviders(enabled);
+        if (!cancelled) { setEnabledProviders(enabled); setProviderCheck('available'); }
       } catch {
-        if (!cancelled) setEnabledProviders(new Set());
-      } finally {
-        if (!cancelled) setProviderCheckComplete(true);
+        if (!cancelled) setProviderCheck('unavailable');
       }
     };
     void loadProviders();
@@ -67,47 +88,68 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     const client = supabase;
     if (!client) { setReady(true); return; }
     let alive = true;
-    const resolve = async (next: Session | null) => {
-      if (!alive) return;
+    let revision = 0;
+    const resolve = async (next: Session | null, currentRevision: number) => {
+      const isCurrent = () => alive && revision === currentRevision;
+      if (!isCurrent()) return;
       setSession(next); setIdentity(null); setError('');
       if (!next) { setReady(true); return; }
       setReady(false);
-      const { data: membership, error: membershipError } = await client.from('ceo_organization_memberships').select('organization_id,role,status,scopes').eq('user_id', next.user.id).eq('status', 'active').limit(1).maybeSingle<Membership>();
-      if (!alive) return;
-      if (membershipError || !membership) { setError(membershipError?.message || 'This account has no active executive workspace membership.'); setReady(true); return; }
-      const { data: organization, error: organizationError } = await client.from('ceo_organizations').select('id,display_name,slug').eq('id', membership.organization_id).single<Organization>();
-      if (!alive) return;
-      if (organizationError || !organization) { setError(organizationError?.message || 'Executive workspace unavailable.'); setReady(true); return; }
-      setIdentity({ session: next, user: next.user, isBuilder: false, organizationId: organization.id, organizationName: organization.display_name, organizationSlug: organization.slug, role: membership.role, scopes: membership.scopes || [], signOut: async () => { const { error: signOutError } = await client.auth.signOut({ scope: 'global' }); if (signOutError) throw signOutError; } });
-      setReady(true);
+      try {
+        const { data: membership, error: membershipError } = await client.from('ceo_organization_memberships').select('organization_id,role,status,scopes').eq('user_id', next.user.id).eq('status', 'active').limit(1).maybeSingle<Membership>();
+        if (!isCurrent()) return;
+        if (membershipError) throw membershipError;
+        if (!membership) { setError('This account is signed in but has no active executive workspace membership.'); return; }
+        const { data: organization, error: organizationError } = await client.from('ceo_organizations').select('id,display_name,slug').eq('id', membership.organization_id).single<Organization>();
+        if (!isCurrent()) return;
+        if (organizationError || !organization) throw organizationError ?? new Error('Organization unavailable');
+        restoreReturnPath();
+        setIdentity({ session: next, user: next.user, isBuilder: false, organizationId: organization.id, organizationName: organization.display_name, organizationSlug: organization.slug, role: membership.role, scopes: membership.scopes || [], signOut: async () => { const { error: signOutError } = await client.auth.signOut({ scope: 'global' }); if (signOutError) throw signOutError; } });
+      } catch {
+        if (isCurrent()) setError('Workspace access could not be checked. Reload to retry.');
+      } finally {
+        if (isCurrent()) setReady(true);
+      }
     };
-    const bootstrap = async () => {
-      if (localStorage.getItem(AUTH_RESET_KEY) !== AUTH_RESET_VERSION) { await client.auth.signOut({ scope: 'local' }); localStorage.setItem(AUTH_RESET_KEY, AUTH_RESET_VERSION); }
-      const { data, error: sessionError } = await client.auth.getSession();
-      if (sessionError && alive) { setError(sessionError.message); setReady(true); return; }
-      await resolve(data.session);
-    };
-    void bootstrap();
-    const { data } = client.auth.onAuthStateChange((_event, next) => { window.setTimeout(() => void resolve(next), 0); });
+    const { data } = client.auth.onAuthStateChange((_event, next) => {
+      const currentRevision = ++revision;
+      window.setTimeout(() => void resolve(next, currentRevision), 0);
+    });
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, []);
 
   const login = async (event: FormEvent) => {
     event.preventDefault();
     if (!supabase || submitting || cooldown > 0) return;
-    setError(''); setSubmitting('email');
-    const { error: loginError } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: `${location.origin}/dashboard`, shouldCreateUser: false } });
-    setSubmitting(null);
-    if (loginError) { setError(/rate limit/i.test(loginError.message) ? 'Secure-link email limit reached. Wait a few minutes before trying again.' : loginError.message); return; }
-    setSent(true); setCooldown(OTP_COOLDOWN_SECONDS);
+    rememberReturnPath();
+    setError(''); setSent(false); setSubmitting('email');
+    try {
+      const { error: loginError } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: `${location.origin}/dashboard`, shouldCreateUser: false } });
+      if (loginError) {
+        const throttled = loginError.status === 429 || /rate limit/i.test(loginError.message);
+        if (throttled) setCooldown(OTP_COOLDOWN_SECONDS);
+        setError(throttled ? 'Email sign-in is temporarily rate limited. Use an available provider or wait before requesting another link.' : loginError.message);
+        return;
+      }
+      setSent(true); setCooldown(OTP_COOLDOWN_SECONDS);
+    } catch {
+      setError('The secure email request could not be completed. Try again later.');
+    } finally {
+      setSubmitting(null);
+    }
   };
 
   const socialLogin = async ({ provider, scopes }: SocialProvider) => {
-    if (!supabase || submitting) return;
-    if (!providerCheckComplete || !enabledProviders.has(provider)) { setError(`${SOCIAL_PROVIDERS.find((item) => item.provider === provider)?.label || provider} sign-in is not enabled yet. Use the secure email link for now.`); return; }
+    if (!supabase || submitting || providerCheck !== 'available' || !enabledProviders.has(provider)) return;
+    rememberReturnPath();
     setError(''); setSubmitting(provider);
-    const { error: socialError } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: `${location.origin}/dashboard`, scopes } });
-    if (socialError) { setError(socialError.message); setSubmitting(null); }
+    try {
+      const { error: socialError } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: `${location.origin}/dashboard`, scopes } });
+      if (socialError) { setError(socialError.message); setSubmitting(null); }
+    } catch {
+      setError('The sign-in provider could not be reached. Try again later.');
+      setSubmitting(null);
+    }
   };
 
   if (BUILDER_MODE) {
@@ -117,17 +159,23 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   if (!isSupabaseConfigured) return <><SystemControls /><div className="auth-screen"><div className="auth-card"><div className="brand-mark">EC</div><span className="eyebrow">CONFIGURATION REQUIRED</span><h1>Executive sign-in is unavailable</h1><p>Configure the browser-safe Supabase URL and publishable key.</p></div></div></>;
   if (!ready) return <><SystemControls /><div className="auth-screen"><div className="auth-card"><div className="brand-mark">EC</div><h1>Verifying executive authority</h1><p>Checking workspace membership and governed access.</p></div></div></>;
   if (!session) {
-    const visibleProviders = SOCIAL_PROVIDERS.filter((option) => enabledProviders.has(option.provider));
+    const visibleProviders = SOCIAL_PROVIDERS.filter(option => PRIMARY_SOCIAL.has(option.provider) || enabledProviders.has(option.provider));
     return <><SystemControls /><div className="auth-screen"><form className="auth-card" onSubmit={login}>
       <div className="brand-mark">EC</div><span className="eyebrow">SYS-CEO-001 · ZERO-TRUST ENTRY</span><h1>CEO Command Center</h1>
       <p>Sign in to enter the governed dashboard. Authentication verifies identity; your active organization membership determines authority.</p>
-      {!providerCheckComplete && <small>Checking available sign-in providers…</small>}
-      {providerCheckComplete && visibleProviders.length > 0 && <div className="social-auth" aria-label="Social sign-in options">{visibleProviders.map((option) => <button key={option.provider} type="button" onClick={() => void socialLogin(option)} disabled={Boolean(submitting)}><span>{option.mark}</span>{submitting === option.provider ? 'Connecting…' : `Continue with ${option.label}`}</button>)}</div>}
-      {providerCheckComplete && visibleProviders.length > 0 && <div className="auth-divider"><span>or use a secure email link</span></div>}
+      <div className="social-auth" aria-label="Social sign-in options">{visibleProviders.map(option => {
+        const enabled = providerCheck === 'available' && enabledProviders.has(option.provider);
+        return <button key={option.provider} type="button" onClick={() => void socialLogin(option)} disabled={!enabled || Boolean(submitting)}>
+          <span aria-hidden="true">{option.mark}</span>{submitting === option.provider ? 'Connecting…' : `Continue with ${option.label}`}
+        </button>;
+      })}</div>
+      {providerCheck === 'checking' && <small role="status">Checking available sign-in providers…</small>}
+      {providerCheck === 'unavailable' && <small role="status">Provider status is unavailable. Secure email sign-in remains available.</small>}
+      {providerCheck === 'available' && [...PRIMARY_SOCIAL].some(provider => !enabledProviders.has(provider)) && <small>Unavailable providers need workspace configuration.</small>}
+      <div className="auth-divider"><span>or use a secure email link</span></div>
       <label className="auth-email">Executive email<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" /></label>
       <button className="auth-submit" type="submit" disabled={Boolean(submitting) || cooldown > 0}>{submitting === 'email' ? 'Requesting secure link…' : cooldown > 0 ? `Try again in ${cooldown}s` : 'Send secure sign-in link'}</button>
       {sent && <small>Check your email for the secure link. This screen does not create unapproved executive access.</small>}
-      {providerCheckComplete && visibleProviders.length === 0 && <small>Social sign-in providers are not configured yet. Secure email login remains available.</small>}
       {error && <small className="auth-error" role="alert">{error}</small>}
     </form></div></>;
   }

@@ -35,6 +35,10 @@ app.use('/api', (_request, response) => {
   response.status(404).json({ ok: false, error: 'api_route_not_found' });
 });
 
+app.get(['/visionweaver', '/systems/visionweaver', '/systems/visionweaver/home'], (_request, response) => {
+  response.set('Cache-Control', 'no-store').redirect(302, 'https://estiban-visionweaver-prime-staging-86ex.onrender.com/');
+});
+
 app.use(express.static(dist));
 app.get(/.*/, (_request, response) => response.sendFile(index));
 
