@@ -1,0 +1,26 @@
+name: Dialogue pilot
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m venv /tmp/pilot
+          /tmp/pilot/bin/pip install playwright==1.55.0
+          python dialogue_smoke.py
+          sed "s|/usr/bin/chromium|/usr/bin/google-chrome|" dialogue_test.py > browser_ci.py
+          /tmp/pilot/bin/python browser_ci.py
+      - run: npm ci
+      - run: npm run quality
