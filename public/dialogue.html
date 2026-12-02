@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Dialogue Desk · Estiban Creations</title>
+<style>body{background:#11152a;color:#edf2ff;font:17px/1.55 system-ui;max-width:700px;margin:auto;padding:24px}a,h2{color:#99e7ef}form{background:#202641;padding:20px;border-radius:18px;margin-bottom:24px}label{display:block;margin:14px 0}input:not([type=checkbox]),select,button{display:block;box-sizing:border-box;width:100%;padding:12px;border-radius:8px;font:inherit}button{background:#aba8ff;color:#11152a;cursor:pointer}video{width:100%}output{overflow-wrap:anywhere}</style>
+<a href="./">← Workspace</a><h1>Dialogue Desk</h1>
+<p>Local file exchange · Adult, single-speaker pilot. No account data is read. Nothing uploads from this page. Keep each take in its own folder.</p>
+<form id="plan"><h2>01 · VisionWeaver shot</h2>
+<label>Project / shot / take <input required id="shot"></label>
+<label>Approved Cast, Detail, 360 and voice version IDs <input required id="refs"></label>
+<label>Acting direction <input required id="direction"></label>
+<label>Engine <select id="engine"><option>Runway</option><option>Wan</option></select></label>
+<label>Portrait JPEG <input id="portrait" type="file" accept=".jpg,.jpeg" required></label>
+<label>Final voice WAV, 3–10 seconds <input id="voice" type="file" accept=".wav" required></label>
+<label>Runway only · MP4 of an actor performing these words to this exact track, starting at frame zero <input id="actor" type="file" accept=".mp4"></label>
+<label><input type="checkbox" required> I verified board versions, adult consent and usage rights for these inputs and this engine.</label>
+<button>Download shot.json</button><output></output>
+<p>Place the original files beside shot.json. Run the <a href="https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/feature/dialogue-desk-20261202/DIALOGUE.md">worker</a> on a trusted computer. Runway requires separate submission and sends the portrait and performance, including its sound, to Runway. Wan uses a local GPU.</p></form>
+<form id="qc"><h2>02 · CEO review</h2>
+<label>Worker receipt <input id="receipt" type="file" accept=".json" required></label>
+<label>take.mp4 <input id="clip" type="file" accept=".mp4" required></label>
+<output id="details"></output><video controls playsinline id="preview"></video>
+<label>Reviewer and notes <input id="notes" required></label>
+<label><input type="checkbox" id="passed"> I watched the whole take and verified identity, voice, mouth timing, gesture, framing and rights. Approve for assembly only.</label>
+<button>Download decision (unchecked = reject)</button><output></output></form>
+<script>
+const el=id=>document.getElementById(id),file=id=>el(id).files[0];
+async function digest(f){
+ if(!f||f.size>64000000)throw Error('Missing file or over 64 MB');
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')
+}
+function bind(id,name,build){
+ const form=el(id),out=form.querySelector('button+output');
+ form.onsubmit=async e=>{
+ e.preventDefault();form.inert=true;
+ try{
+ const data=await build(),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ out.textContent='Download requested · '+name
+ }catch(err){out.textContent=err.message}finally{form.inert=false}
+ }}
+bind('plan','shot.json',async()=>{
+ const job={v:1,rights:true};
+ for(const k of ['shot','refs','direction','engine'])job[k]=el(k).value;
+ for(const k of job.engine==='Wan'?['portrait','voice']:['portrait','voice','actor']){
+ const f=file(k);job[k]={sha:await digest(f),name:f.name}}
+ return job
+});
+el('plan').oninput=e=>{if(e.target.type!=='checkbox')el('plan').querySelector('[type=checkbox]').checked=false};
+let url;
+el('clip').onchange=()=>{
+ el('passed').checked=false;if(url)URL.revokeObjectURL(url);
+ if(file('clip'))el('preview').src=url=URL.createObjectURL(file('clip'))
+};
+el('receipt').onchange=async()=>{
+ el('passed').checked=false;
+ const f=file('receipt');el('details').textContent=f&&f.size<64000?await f.text():'Invalid receipt'
+};
+bind('qc','decision.json',async()=>{
+ const f=file('receipt');
+ if(f.size>=64000)throw Error('Invalid receipt');
+ const r=JSON.parse(await f.text());
+ if(r.take!==await digest(file('clip')))throw Error('Receipt does not match video');
+ return {receipt:await digest(f),approved:el('passed').checked,notes:el('notes').value,date:new Date().toISOString()}
+});
+</script></html>
