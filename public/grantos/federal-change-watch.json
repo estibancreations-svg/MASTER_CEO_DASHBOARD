@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "system_key": "SYS-GRANT-001",
-  "reviewed_on": "2026-11-23",
+  "reviewed_on": "2026-12-11",
   "scope": "Official federal changes potentially relevant to GrantOS. Source facts are distinct from conditional impact assessments. An entry does not assert that GrantOS has an active external connector or that implementation is complete.",
   "updates": [
     {
@@ -361,6 +361,23 @@
       "implementation_state": "unverified",
       "source_last_updated_on": "2026-11-17",
       "resolution_state": "documented_connector_not_found"
+    },
+    {
+      "id": "hhs-head-start-performance-standards-2026-12-11",
+      "title": "HHS replaces Head Start Program Performance Standards",
+      "source": "HHS / ACF (Federal Register)",
+      "published_on": "2026-12-11",
+      "effective_on": "2026-12-11",
+      "source_url": "https://www.federalregister.gov/d/2026-25172",
+      "category": "policy_compliance",
+      "source_status": "documented",
+      "confirmed_change": "HHS replaces the Head Start Program Performance Standards. The replacement is effective December 11, 2026; amendments to sections 1301.01(c)(4), 1301.03(d) and (e), 1301.06(b), and 1301.16(i) take effect February 9, 2027. Section 1301.14 retains the statutory 15 percent administrative cost limit and clarifies allocation of shared costs and the approved cost base.",
+      "affected_grantos_component": "GrantOS Requirements marker slots and budget review for Head Start and Early Head Start applications or awards, if present.",
+      "likely_impact": "Stale program-specific checklists or budget references could point to superseded sections. Reviewed dashboard source has generic requirement and budget records; no Head Start-specific connector or rule mapping was found. Active records and runtime use were not verified. The final rule does not announce a Grants.gov or SAM.gov integration change.",
+      "urgency": "medium",
+      "action": "conditional_verification",
+      "next_step": "Have the grant owner check for active Head Start or Early Head Start records or reusable templates; if found, reconcile their citations, requirements and budget checks with the final rule and applicable NOFO or award terms, keeping the February 9 provisions separately dated.",
+      "implementation_state": "unverified"
     }
   ]
 }
