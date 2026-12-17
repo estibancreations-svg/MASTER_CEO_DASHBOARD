@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "system_key": "SYS-GRANT-001",
-  "reviewed_on": "2026-12-11",
+  "reviewed_on": "2026-12-16",
   "scope": "Official federal changes potentially relevant to GrantOS. Source facts are distinct from conditional impact assessments. An entry does not assert that GrantOS has an active external connector or that implementation is complete.",
   "updates": [
     {
@@ -259,19 +259,19 @@
     },
     {
       "id": "sam-contract-awards-csv-header-alignment-2026-11-12",
-      "title": "Upcoming GSA Contract Awards CSV header alignment",
+      "title": "GSA Contract Awards CSV header alignment",
       "source": "GSA Open Technology",
       "published_on": "2026-11-12",
-      "effective_on": null,
+      "effective_on": "2026-12-15",
       "source_url": "https://open.gsa.gov/api/contract-awards/",
       "supporting_sources": [
         "https://open.gsa.gov/api/contract-awards/v1/ContractAwardAPI_JSONvsCSV.pdf"
       ],
       "category": "api_schema",
-      "source_status": "documented_upcoming",
-      "confirmed_change": "GSA's Contract Awards API page includes a dated November 12, 2026 notice that the current Contract Award API CSV headers will be updated to align with the Data Services Contract Award Extract. GSA states that the effective date is TBD and links an official JSON-to-CSV mapping document. The notice does not announce a JSON response, endpoint, authentication, or API-version change.",
+      "source_status": "documented",
+      "confirmed_change": "GSA's November 12 notice specifies December 15, 2026 as the effective date for aligning Contract Awards API CSV headers with the Data Services Contract Award Extract. The notice links the official mapping and does not announce JSON, endpoint, authentication, or API-version changes. Actual header delivery was not tested.",
       "affected_grantos_component": "Any current or future SAM.gov Contract Awards CSV extract consumer, CSV header mapping, ingestion parser, schema validation, ETL, and procurement reporting.",
-      "likely_impact": "A CSV consumer that binds columns by exact header name could fail or mis-map data when GSA activates the new headers. The risk is conditional: repository searches found no direct Contract Awards client or CSV consumer in the reviewed GrantOS dashboard source, and GSA has not published an effective date.",
+      "likely_impact": "Exact-name CSV consumers could fail or mis-map columns. No direct Contract Awards CSV consumer was identified in reviewed GrantOS source; deployed ingestion was not tested. This is procurement data, separate from grant opportunities and submissions.",
       "connector_status": "not_found_in_reviewed_dashboard_source",
       "connector_evidence": [
         "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/5a5d039fb84107db2ecda56489d8193f13cde785/docs/architecture/CONNECTION-REGISTRY.md",
@@ -279,10 +279,10 @@
       ],
       "urgency": "low",
       "action": "conditional_verification",
-      "next_step": "Continue monitoring the official GSA page for an effective date. If a Contract Awards CSV consumer is discovered or introduced, capture current headers and fixtures, compare them with GSA's linked mapping, add versioned header aliases and regression tests, and test against Alpha before the effective date. Do not change JSON parsing or authentication for this notice.",
+      "next_step": "Verify the deployed job inventory for any Contract Awards CSV consumer. If present, obtain an authorized post-cutover sample, compare headers to the GSA mapping, and test aliases and column reconciliation. Leave JSON and authentication unchanged.",
       "implementation_state": "unverified",
       "source_last_updated_on": "2026-11-12",
-      "resolution_state": "official_nov12_notice_confirmed_effective_date_tbd",
+      "resolution_state": "official_effective_date_confirmed_runtime_unverified",
       "status_history": [
         {
           "observed_on": "2026-11-16",
@@ -300,6 +300,14 @@
           "source_status": "documented_upcoming",
           "confirmed_change": "The official GSA Contract Awards API page now displays the dated November 12 notice: current CSV headers will be aligned with the Data Services Contract Award Extract, with the effective date still TBD. This resolves the November 16 source-verification gap; it does not establish that the change is active.",
           "correction_type": "source_reverification",
+          "resolution_state": "official_nov12_notice_confirmed_effective_date_tbd"
+        },
+        {
+          "observed_on": "2026-12-16",
+          "source_last_updated_on": "2026-11-12",
+          "title": "Upcoming GSA Contract Awards CSV header alignment",
+          "source_status": "documented_upcoming",
+          "confirmed_change": "GSA's Contract Awards API page includes a dated November 12, 2026 notice that the current Contract Award API CSV headers will be updated to align with the Data Services Contract Award Extract. GSA states that the effective date is TBD and links an official JSON-to-CSV mapping document. The notice does not announce a JSON response, endpoint, authentication, or API-version change.",
           "resolution_state": "official_nov12_notice_confirmed_effective_date_tbd"
         }
       ]
