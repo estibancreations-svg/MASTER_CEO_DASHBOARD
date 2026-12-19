@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "system_key": "SYS-GRANT-001",
-  "reviewed_on": "2026-12-16",
+  "reviewed_on": "2026-12-18",
   "scope": "Official federal changes potentially relevant to GrantOS. Source facts are distinct from conditional impact assessments. An entry does not assert that GrantOS has an active external connector or that implementation is complete.",
   "updates": [
     {
@@ -386,6 +386,27 @@
       "action": "conditional_verification",
       "next_step": "Have the grant owner check for active Head Start or Early Head Start records or reusable templates; if found, reconcile their citations, requirements and budget checks with the final rule and applicable NOFO or award terms, keeping the February 9 provisions separately dated.",
       "implementation_state": "unverified"
+    },
+    {
+      "id": "usda-nifa-student-trainee-support-2026-12-18",
+      "title": "USDA NIFA updates eligibility for federally funded trainee support",
+      "source": "USDA / NIFA (Federal Register)",
+      "published_on": "2026-12-18",
+      "effective_on": "2027-01-19",
+      "source_url": "https://www.govinfo.gov/content/pkg/FR-2026-12-18/pdf/FR-2026-12-18.pdf#page=8",
+      "category": "policy_compliance",
+      "source_status": "documented",
+      "confirmed_change": "The final rule restricts covered federally funded trainee support under new competitive NIFA grants and cooperative agreements to U.S. citizens, non-citizen U.S. nationals, and lawful permanent residents. It covers support from recipients and subrecipients, directly or indirectly, and does not affect students currently supported under existing awards. The rule is effective January 19, 2027; the preamble describes FY 2027 applicability by the start date of the award's period of performance.",
+      "affected_grantos_component": "Requirements marker slots, budget review and award compliance for new competitive NIFA awards that fund trainee support.",
+      "likely_impact": "An in-scope award could need an award-specific eligibility and funding-source check before committing trainee costs. Reviewed dashboard source has generic requirements and budget workflows; no NIFA-specific connector or rule mapping was found in the reviewed sources. Active award records were not checked. The rule does not announce a Grants.gov or SAM.gov API or submission change.",
+      "urgency": "medium",
+      "action": "conditional_verification",
+      "next_step": "Before approving trainee costs on a new competitive NIFA award, ask the grants owner to confirm its period-of-performance start and award terms against the final rule. If it is in scope, add a requirement and budget review for trainee support, including costs passed through to subrecipients. Keep supporting personal records in the institution's approved system.",
+      "implementation_state": "unverified",
+      "connector_evidence": [
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/a66f659f4aeeef789923fb24599fe7881f5cb9f3/src/components/GrantOSWorkspace.tsx",
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/a66f659f4aeeef789923fb24599fe7881f5cb9f3/docs/architecture/CONNECTION-REGISTRY.md"
+      ]
     }
   ]
 }
