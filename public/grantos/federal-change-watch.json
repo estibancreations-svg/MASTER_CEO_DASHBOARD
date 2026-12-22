@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "system_key": "SYS-GRANT-001",
-  "reviewed_on": "2026-12-18",
+  "reviewed_on": "2026-12-21",
   "scope": "Official federal changes potentially relevant to GrantOS. Source facts are distinct from conditional impact assessments. An entry does not assert that GrantOS has an active external connector or that implementation is complete.",
   "updates": [
     {
@@ -406,6 +406,27 @@
       "connector_evidence": [
         "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/a66f659f4aeeef789923fb24599fe7881f5cb9f3/src/components/GrantOSWorkspace.tsx",
         "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/a66f659f4aeeef789923fb24599fe7881f5cb9f3/docs/architecture/CONNECTION-REGISTRY.md"
+      ]
+    },
+    {
+      "id": "usda-occsp-application-deadline-2026-12-21",
+      "title": "USDA extends Organic Certification Cost Share applications for 2025 and 2026",
+      "source": "USDA Commodity Credit Corporation / FSA (Federal Register)",
+      "published_on": "2026-12-21",
+      "effective_on": "2026-12-21",
+      "source_url": "https://www.govinfo.gov/content/pkg/FR-2026-12-21/pdf/FR-2026-12-21.pdf#page=12",
+      "category": "policy_compliance",
+      "source_status": "documented",
+      "confirmed_change": "The final rule amends 7 CFR part 1417. Eligible organic producers and handlers applying through a Farm Service Agency county office for the 2025 or 2026 program year now have until March 31, 2027, rather than December 31, 2026. Participating State agencies may set earlier deadlines under their grant agreements. The extension does not change the deadline for 2027 and later program years.",
+      "affected_grantos_component": "Application due dates and readiness review for any tracked 2025 or 2026 OCCSP applications.",
+      "likely_impact": "A tracked FSA county-office application could retain the superseded date. Applying March 31 to State channels without checking their terms could instead make an application late. The reviewed source supports manual due dates, and no OCCSP-specific connector was found in the workspace or connection registry reviewed. Active application records were not inspected.",
+      "urgency": "medium",
+      "action": "conditional_verification",
+      "next_step": "Before December 31, identify any tracked 2025 or 2026 OCCSP applications and confirm the submission channel. Update the deadline to March 31, 2027 for confirmed FSA county-office applications and use the participating State agency's verified date for State-channel applications. Keep later program years unchanged.",
+      "implementation_state": "unverified",
+      "connector_evidence": [
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/7f048b064604e4f9694d8765922dec286b721633/src/components/GrantOSWorkspace.tsx",
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/7f048b064604e4f9694d8765922dec286b721633/docs/architecture/CONNECTION-REGISTRY.md"
       ]
     }
   ]
