@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "system_key": "SYS-GRANT-001",
-  "reviewed_on": "2026-12-21",
+  "reviewed_on": "2026-12-22",
   "scope": "Official federal changes potentially relevant to GrantOS. Source facts are distinct from conditional impact assessments. An entry does not assert that GrantOS has an active external connector or that implementation is complete.",
   "updates": [
     {
@@ -427,6 +427,27 @@
       "connector_evidence": [
         "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/7f048b064604e4f9694d8765922dec286b721633/src/components/GrantOSWorkspace.tsx",
         "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/7f048b064604e4f9694d8765922dec286b721633/docs/architecture/CONNECTION-REGISTRY.md"
+      ]
+    },
+    {
+      "id": "doe-financial-assistance-nondiscrimination-rescission-delay-2026-12-22",
+      "title": "DOE delays three financial assistance nondiscrimination rescissions",
+      "source": "U.S. Department of Energy (Federal Register)",
+      "published_on": "2026-12-22",
+      "effective_on": "2026-12-22",
+      "source_url": "https://www.govinfo.gov/content/pkg/FR-2026-12-22/xhtml/FR-2026-12-22.html",
+      "category": "policy_compliance",
+      "source_status": "documented",
+      "confirmed_change": "On December 22 DOE delayed three May 2025 direct final rules previously scheduled for December 28, 2026 until June 21, 2027. They concern new-construction requirements and general nondiscrimination provisions for federally assisted programs (10 CFR part 1040), and sex nondiscrimination in federally funded education programs or activities (10 CFR part 1042). Federal Register documents 2026-26018, 2026-26015, and 2026-26016. The delay does not activate the rescissions.",
+      "affected_grantos_component": "Requirements, compliance checklists and evidence for tracked DOE assistance awards, particularly construction and education.",
+      "likely_impact": "A checklist or automation keyed to December 28 could retire applicable checks early. The reviewed GrantOS source has generic requirement records; no DOE-specific connector or rule mapping was found in the workspace or connection registry reviewed. Active award records and templates were not inspected.",
+      "urgency": "medium",
+      "action": "conditional_verification",
+      "next_step": "Before December 28, identify relevant DOE awards or templates and confirm current obligations against their award terms and the applicable regulation. If a date-based change was planned, suspend it and retain applicable checks; reverify the June 21 date against later DOE notices before changing controls.",
+      "implementation_state": "unverified",
+      "connector_evidence": [
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/3c06510f994ab52308aa80bdbbc4d509e5a5b4e3/src/components/GrantOSWorkspace.tsx",
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/3c06510f994ab52308aa80bdbbc4d509e5a5b4e3/docs/architecture/CONNECTION-REGISTRY.md"
       ]
     }
   ]
