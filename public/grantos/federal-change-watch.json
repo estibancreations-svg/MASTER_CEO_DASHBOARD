@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "system_key": "SYS-GRANT-001",
-  "reviewed_on": "2026-12-22",
+  "reviewed_on": "2026-12-23",
   "scope": "Official federal changes potentially relevant to GrantOS. Source facts are distinct from conditional impact assessments. An entry does not assert that GrantOS has an active external connector or that implementation is complete.",
   "updates": [
     {
@@ -448,6 +448,27 @@
       "connector_evidence": [
         "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/3c06510f994ab52308aa80bdbbc4d509e5a5b4e3/src/components/GrantOSWorkspace.tsx",
         "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/3c06510f994ab52308aa80bdbbc4d509e5a5b4e3/docs/architecture/CONNECTION-REGISTRY.md"
+      ]
+    },
+    {
+      "id": "hhs-ana-grant-appeals-and-financial-rules-2026-12-23",
+      "title": "HHS streamlines Administration for Native Americans grant regulations",
+      "source": "HHS / ACF / Administration for Native Americans (Federal Register)",
+      "published_on": "2026-12-23",
+      "effective_on": "2027-02-22",
+      "source_url": "https://www.govinfo.gov/content/pkg/FR-2026-12-23/pdf/FR-2026-12-23.pdf#page=61",
+      "category": "policy_compliance",
+      "source_status": "documented",
+      "confirmed_change": "Final rule 2026-26199 reorganizes 45 CFR part 1336. Section 1336.2 consolidates ineligibility notice and appeal provisions and points applicable appeals to the Departmental Appeals Board procedures in 45 CFR part 16. Section 1336.3 renumbers and streamlines financial and administrative requirements, including match-waiver provisions. The rule removes duplicative regulatory text stating the 20 percent match; the underlying statutory match was not repealed.",
+      "affected_grantos_component": "Requirements, budget match and waiver checklists, and appeal guidance for any tracked ANA grants.",
+      "likely_impact": "Program templates could refer to superseded sections or procedures, or misread the deleted language as eliminating match. Reviewed workspace and connection-registry source showed generic requirements and budget workflows, with no ANA-specific connector or rule mapping found there. Active records and templates were not inspected.",
+      "urgency": "medium",
+      "action": "conditional_verification",
+      "next_step": "Before February 22, identify any ANA applications, awards or templates. Compare their award terms and guidance against revised sections 1336.2 and 1336.3 and 45 CFR part 16. Update affected citations and appeal instructions; keep statutory match checks unless an applicable waiver is confirmed.",
+      "implementation_state": "unverified",
+      "connector_evidence": [
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/64a3e5e74010d7046fb9c45621139d4661c78185/src/components/GrantOSWorkspace.tsx",
+        "https://github.com/estibancreations-svg/MASTER_CEO_DASHBOARD/blob/64a3e5e74010d7046fb9c45621139d4661c78185/docs/architecture/CONNECTION-REGISTRY.md"
       ]
     }
   ]
